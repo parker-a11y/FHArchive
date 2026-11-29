@@ -1,0 +1,1 @@
+- The FHArchive MCP server (`src/lib/mcp/`) is read-only and OAuth-protected; tools use the caller-scoped client so existing RLS applies, return mapped research fields only (no notes/storage paths), and link scans only via 15-minute signed JPEG URLs, never TIFF masters.
