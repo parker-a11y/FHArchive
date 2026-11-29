@@ -15,7 +15,7 @@ export default defineTool({
     if (!ctx.isAuthenticated())
       return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
     const supabase = supabaseForUser(ctx);
-    let builder = supabase.from("people").select("*").limit(limit ?? 25);
+    let builder = supabase.from("people").select("id, name, alternate_names, relationship, biographical_notes, birth_date, death_date").limit(limit ?? 25);
     if (query) builder = builder.ilike("name", `%${query.replace(/[%,]/g, " ")}%`);
     const { data, error } = await builder;
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
