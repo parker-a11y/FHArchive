@@ -71,3 +71,5 @@ add `INSERT`/`UPDATE` on `storage.buckets` to a migration. RLS policies on
 - Photo connections live in `photo_links` (photo → letter/photo/person by ID, with documented/recollection/tentative certainty); they reference records only, so no image files are duplicated and photo-to-photo links read both ways.
 - Photo sleeves (`photo_sleeves`, SLEEVE-###) sit between photos and PHOTO boxes; database triggers keep a sleeved photo's `box_id` equal to its sleeve's box, so every existing box view stays correct and moving a sleeve moves its photos.
 - Photo rotation writes new viewing/thumbnail derivatives and updates both references only after upload; masters and old paths stay untouched.
+
+- The FHArchive MCP server (`src/lib/mcp/`) is read-only and OAuth-protected; tools use the caller-scoped client so existing RLS applies, return mapped research fields only (no notes/storage paths), and link scans only via 15-minute signed JPEG URLs, never TIFF masters.

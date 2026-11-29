@@ -11,15 +11,15 @@
   },
   "mcp": {
     "server": {
-      "name": "harrington-letters-archive",
-      "version": "0.1.0",
-      "title": "Harrington Letters Archive"
+      "name": "fharchive",
+      "version": "0.2.0",
+      "title": "FHArchive"
     },
     "tools": [
       {
-        "name": "search_records",
-        "title": "Search archive records",
-        "description": "Search FH archive records by title, people, places or transcription text. Returns matching records with their FH archive IDs.",
+        "name": "search_archive",
+        "title": "Search the archive",
+        "description": "Search all FH archive correspondence by keyword and filter by date range, sender, recipient, place, record type or person. Results are in date order.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
@@ -30,27 +30,106 @@
           "type": "object",
           "properties": {
             "query": {
+              "description": "Free-text search (names, places, phrases, FH numbers).",
+              "type": "string"
+            },
+            "date_from": {
+              "description": "Earliest date, YYYY-MM-DD.",
               "type": "string",
-              "minLength": 1,
-              "description": "Free-text search term, e.g. a name, place or phrase."
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "date_to": {
+              "description": "Latest date, YYYY-MM-DD.",
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "sender": {
+              "description": "Sender (From) name filter.",
+              "type": "string"
+            },
+            "recipient": {
+              "description": "Recipient (To) name filter.",
+              "type": "string"
+            },
+            "place": {
+              "description": "Mailing origin or destination filter.",
+              "type": "string"
+            },
+            "record_type": {
+              "description": "Record type, e.g. letter, postcard, telegram.",
+              "type": "string"
+            },
+            "person_id": {
+              "description": "Person ID from list_people; records mentioning them.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "sort": {
+              "description": "Sort order (default date).",
+              "type": "string",
+              "enum": [
+                "date",
+                "fh_number"
+              ]
             },
             "limit": {
-              "description": "Maximum records to return (default 20).",
+              "description": "Max records (default 20).",
               "type": "integer",
               "minimum": 1,
               "maximum": 50
+            },
+            "offset": {
+              "description": "Skip this many results for paging.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "search_transcriptions",
+        "title": "Search full transcriptions",
+        "description": "Search the full transcribed text of every letter for a word or phrase; returns matching records with an excerpt.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "phrase": {
+              "type": "string",
+              "minLength": 2,
+              "description": "Word or exact phrase to find in the letter text."
+            },
+            "limit": {
+              "description": "Max records (default 20).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "offset": {
+              "description": "Skip this many results for paging.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
             }
           },
           "required": [
-            "query"
+            "phrase"
           ]
         },
         "outputSchema": null
       },
       {
         "name": "get_record",
-        "title": "Get archive record",
-        "description": "Fetch one FH archive record in full by its archive ID (e.g. FH0014), including catalog fields and the best available transcription.",
+        "title": "Get record by FH number",
+        "description": "Fetch one archive record by FH number (e.g. FH0014) with its details, people mentioned and full transcription.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
@@ -63,7 +142,7 @@
             "archive_id": {
               "type": "string",
               "minLength": 1,
-              "description": "The FH archive ID, e.g. FH0014."
+              "description": "The FH number, e.g. FH0014."
             },
             "include_transcription": {
               "description": "Include the transcription text (default true).",
@@ -73,6 +152,70 @@
           "required": [
             "archive_id"
           ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_scan_references",
+        "title": "Get scan references",
+        "description": "List a record's scanned pages with labels and temporary (15-minute) viewing links to the JPEG copies. Archival TIFF masters are never linked.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "archive_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The FH number, e.g. FH0014."
+            }
+          },
+          "required": [
+            "archive_id"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_archive_statistics",
+        "title": "Archive statistics",
+        "description": "Totals for the archive: records, counts by year and type, transcription and scan coverage, and the newest FH number.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_recent_records",
+        "title": "Recently added records",
+        "description": "List the most recently added archive records, newest first, so newly catalogued correspondence is available immediately.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "limit": {
+              "description": "Max records (default 20).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          }
         },
         "outputSchema": null
       },

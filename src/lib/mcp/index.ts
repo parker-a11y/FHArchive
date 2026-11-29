@@ -1,5 +1,9 @@
 import { auth, defineMcp } from "@lovable.dev/mcp-js";
 import searchRecords from "./tools/search-records";
+import searchTranscriptions from "./tools/search-transcriptions";
+import getScans from "./tools/get-scans";
+import archiveStats from "./tools/archive-stats";
+import recentRecords from "./tools/recent-records";
 import getRecord from "./tools/get-record";
 import listPeople from "./tools/list-people";
 import listQuotations from "./tools/list-quotations";
@@ -9,14 +13,14 @@ import listQuotations from "./tools/list-quotations";
 const projectRef = import.meta.env['VITE_SUPABASE_PROJECT_ID'] ?? "project-ref-unset";
 
 export default defineMcp({
-  name: "harrington-letters-archive",
-  title: "Harrington Letters Archive",
-  version: "0.1.0",
+  name: "fharchive",
+  title: "FHArchive",
+  version: "0.2.0",
   instructions:
-    "Read-only research tools for The Francis Files / Harrington Letters Archive. Use search_records to find FH records, get_record to read one in full including its transcription, list_people for the people index, and list_quotations for notable quotations.",
+    "Read-only research tools for FHArchive (The Francis Files). Use search_archive to find records by keyword, date, sender, recipient or place; search_transcriptions for phrases in letter text; get_record for one FH record in full; get_scan_references for page images; get_archive_statistics for totals; list_recent_records for newly added items; list_people and list_quotations for the people index and quotations. Nothing can be changed through these tools.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated",
   }),
-  tools: [searchRecords, getRecord, listPeople, listQuotations],
+  tools: [searchRecords, searchTranscriptions, getRecord, getScans, archiveStats, recentRecords, listPeople, listQuotations],
 });
