@@ -12,7 +12,7 @@
   "mcp": {
     "server": {
       "name": "fharchive",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "title": "FHArchive"
     },
     "tools": [
@@ -270,6 +270,48 @@
               "maximum": 100
             }
           }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_collections",
+        "title": "List collections",
+        "description": "List archive collections with their IDs, descriptions and record counts.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_collection",
+        "title": "Get collection",
+        "description": "Get one collection by UUID with all its member records (letters, photographs, digital sources) in chronological order.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Collection UUID from list_collections."
+            }
+          },
+          "required": [
+            "id"
+          ]
         },
         "outputSchema": null
       }
