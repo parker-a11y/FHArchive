@@ -4,28 +4,46 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { buildEmailsCsv } from "@/lib/timeline-export";
+import { sentEmailLetterIds } from "@/lib/sent-email-records";
 import { downloadBlob, loadRows, type Letter } from "./TimelineSummaryExport";
 
 const SLIM =
   "id, fh_seq, archive_id, title, author, recipient, origin, destination, normalized_date, date_as_written, date_end, date_precision, date_certainty, date_from_postmark, record_type";
 
-type Payload = { records?: { kind?: string; id?: string }[] } | null;
-
 async function buildSentEmails(): Promise<string> {
-  const emails: { subject: string; message_body: string | null; send_payload: unknown }[] = [];
+  const emails: { id: string; subject: string; message_body: string | null; send_payload: unknown }[] = [];
   for (let from = 0; ; from += 1000) {
     const { data, error } = await supabase
       .from("archive_emails")
-      .select("subject, message_body, send_payload, sent_at")
+      .select("id, subject, message_body, send_payload, sent_at")
       .in("status", ["sent", "partial"])
       .order("sent_at", { ascending: true })
+      .order("id", { ascending: true })
       .range(from, from + 999);
     if (error) throw error;
     emails.push(...(data ?? []));
     if (!data || data.length < 1000) break;
   }
-  const idsOf = (p: unknown) => ((p as Payload)?.records ?? []).filter((r) => r.kind === "letter" && r.id).map((r) => r.id!);
-  const ids = [...new Set(emails.flatMap((e) => idsOf(e.send_payload)))];
+  const loggedByEmail = new Map<string, string[]>();
+  for (let i = 0; i < emails.length; i += 100) {
+    const emailIds = emails.slice(i, i + 100).map((e) => e.id);
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await supabase.from("archive_email_records")
+        .select("id, email_id, letter_id")
+        .in("email_id", emailIds)
+        .order("id", { ascending: true })
+        .range(from, from + 999);
+      if (error) throw error;
+      for (const entry of data ?? []) {
+        const ids = loggedByEmail.get(entry.email_id) ?? [];
+        ids.push(entry.letter_id);
+        loggedByEmail.set(entry.email_id, ids);
+      }
+      if (!data || data.length < 1000) break;
+    }
+  }
+  const idsOf = (email: typeof emails[number]) => sentEmailLetterIds(email.send_payload, loggedByEmail.get(email.id) ?? []);
+  const ids = [...new Set(emails.flatMap(idsOf))];
   const letters: Letter[] = [];
   for (let i = 0; i < ids.length; i += 100) {
     const { data, error } = await supabase.from("letters").select(SLIM).in("id", ids.slice(i, i + 100));
@@ -38,7 +56,7 @@ async function buildSentEmails(): Promise<string> {
   return buildEmailsCsv(emails.map((e) => ({
     subject: e.subject ?? "",
     body: e.message_body ?? "",
-    records: idsOf(e.send_payload).map((id) => rowById.get(id)).filter((r): r is NonNullable<typeof r> => !!r),
+    records: idsOf(e).map((id) => rowById.get(id)).filter((r): r is NonNullable<typeof r> => !!r),
   })));
 }
 

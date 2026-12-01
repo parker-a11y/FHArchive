@@ -1,0 +1,1 @@
+- Sent-email exports read paginated archive_email_records before structured payload fallback through sent-email-records; this preserves historical FH membership without inferring it from prose.

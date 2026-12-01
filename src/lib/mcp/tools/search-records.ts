@@ -2,6 +2,7 @@ import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForUser } from "../supabase";
 import { fail, notAuthed, toListJson } from "../records";
+import { archiveSearchSort } from "../search-sort";
 
 export default defineTool({
   name: "search_archive",
@@ -34,7 +35,7 @@ export default defineTool({
       p_place: a.place || null,
       p_type: a.record_type || null,
       p_person: a.person_id ?? null,
-      p_sort: a.sort === "fh_number" ? "fh_seq" : "sort_date",
+      p_sort: archiveSearchSort(a.sort),
       p_dir: "asc",
       p_limit: a.limit ?? 20,
       p_offset: a.offset ?? 0,
