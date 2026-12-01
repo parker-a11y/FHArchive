@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { BookOpenText, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { SharedRecord } from "@/lib/shares.functions";
@@ -34,7 +34,7 @@ function Tags({ label, items }: { label: string; items: string[] }) {
   );
 }
 
-export function SharedRecordView({ record, footer = "shared privately by link", transcriptionOpen = false, transcriptionHref }: { record: SharedRecord | null; footer?: string; transcriptionOpen?: boolean; transcriptionHref?: string }) {
+export function SharedRecordView({ record, footer = "shared privately by link", transcriptionOpen = false, transcriptionHref, headerActions }: { record: SharedRecord | null; footer?: string; transcriptionOpen?: boolean; transcriptionHref?: string; headerActions?: ReactNode }) {
   const [index, setIndex] = useState(0);
   const [sideBySide, setSideBySide] = useState(transcriptionOpen);
 
@@ -152,8 +152,11 @@ export function SharedRecordView({ record, footer = "shared privately by link", 
     <main className="min-h-screen bg-background">
       <header className="border-b border-border px-4 py-6 sm:px-8">
         <div className="mx-auto max-w-6xl">
-          <div className="archive-id font-display text-3xl leading-none sm:text-4xl">
-            {record.archiveId}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="archive-id font-display text-3xl leading-none sm:text-4xl">
+              {record.archiveId}
+            </div>
+            {headerActions}
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
             <span className="rounded border border-border bg-secondary px-1.5 py-0.5 text-xs">

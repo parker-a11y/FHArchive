@@ -1,1 +1,2 @@
 - Public no-login /record/<FH number> pages and token shares both render SharedRecordView from the same server builder, so they expose identical whitelisted fields (no TIFF masters or private notes).
+- Public record routes supply editor navigation through the optional headerActions slot using existing canEdit access; all editing stays on the protected record page.

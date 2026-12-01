@@ -1,4 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Pencil } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/useAuth";
 import { getPublicRecord } from "@/lib/shares.functions";
 import { SharedRecordView } from "@/components/share/SharedRecordView";
 import { publicRecordUrl, publicTranscriptionUrl } from "@/lib/timeline-export";
@@ -30,9 +33,19 @@ export const Route = createFileRoute("/record/$archiveId")({
 
 function PublicRecordPage() {
   const { archiveId } = Route.useParams();
+  const { canEdit, loading } = useAuth();
+  const record = Route.useLoaderData();
   return (
     <SharedRecordView
-      record={Route.useLoaderData()}
+      record={record}
+      headerActions={!loading && canEdit && record ? (
+        <Button asChild variant="outline">
+          <Link to="/letters/$archiveId" params={{ archiveId: record.archiveId }}>
+            <Pencil />
+            Edit record
+          </Link>
+        </Button>
+      ) : null}
       footer="public record link"
       transcriptionOpen
       transcriptionHref={publicTranscriptionUrl(archiveId).replace("https://fharchive.com", "")}
