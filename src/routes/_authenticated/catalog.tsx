@@ -65,6 +65,8 @@ export const Route = createFileRoute("/_authenticated/catalog")({
           "Rapid keyboard-first intake screen that assigns the next sequential FH archive number to any item.",
       },
       { property: "og:title", content: "Quick Entry — The Francis Files" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         property: "og:description",
         content: "Fast intake of letters, photographs, military and family records with FH numbering.",
@@ -619,7 +621,7 @@ function QuickEntry() {
               </div>
             </div>
             {!startedLetter && (
-              <p className="mt-2 text-xs text-muted-foreground">
+              <p className="mt-2 form-helper">
                 Start the record to claim this number and work on its scans right here — thumbnails,
                 names, rotation and the confirm step. Everything else keeps saving as usual.
               </p>
@@ -780,7 +782,7 @@ function QuickEntry() {
                 />
                 Date from postmark
               </label>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="form-helper">
                 Leave blank — the record saves as Undated.
               </p>
             </div>
@@ -828,7 +830,7 @@ function QuickEntry() {
                 <LocationLineNoneButton onPick={(v) => set("dateline", v)} />
               </div>
               <LocationLineDatalist />
-              <p className="text-[11px] text-muted-foreground">
+              <p className="form-helper">
                 The place written on the letter itself — not the postmark. Use NONE when none
                 is written.
               </p>
@@ -877,7 +879,7 @@ function QuickEntry() {
                   Jaq
                 </Button>
               </div>
-              <p className="text-xs text-muted-foreground">
+              <p className="form-helper">
                 The single main subject of this record — add everyone else under People with roles.
               </p>
             </div>
@@ -946,7 +948,7 @@ function QuickEntry() {
                     }}
                     placeholder="Select or add sender…"
                   />
-                  <div className="flex gap-1.5 pt-1">
+                  <div className="flex flex-wrap gap-1.5 pt-1">
                     <Button
                       type="button"
                       variant="outline"
@@ -1042,7 +1044,7 @@ function QuickEntry() {
                     onChange={(e) => set("destination", e.target.value)}
                     placeholder="Worcester, Massachusetts"
                   />
-                  <div className="flex gap-1.5 pt-1">
+                  <div className="flex flex-wrap gap-1.5 pt-1">
                     <Button
                       type="button"
                       variant="outline"
@@ -1060,6 +1062,15 @@ function QuickEntry() {
                       onClick={() => set("destination", "Miami, Florida")}
                     >
                       Miami
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-auto min-h-7 whitespace-normal px-2.5 text-xs border-archive-gold/60 bg-archive-gold/10 font-medium hover:bg-archive-gold/25"
+                      onClick={() => set("destination", "Chi Phi House - Hanover")}
+                    >
+                      Chi Phi House - Hanover
                     </Button>
                   </div>
                 </div>
@@ -1142,7 +1153,7 @@ function QuickEntry() {
                 )}
               </div>
               {form.storage_type === "digital_only" && (
-                <p className="mt-3 text-xs text-muted-foreground">
+                <p className="mt-3 form-helper">
                   Digital only — no physical item is stored.
                 </p>
               )}

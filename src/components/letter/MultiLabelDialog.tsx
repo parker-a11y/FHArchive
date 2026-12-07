@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Layers } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -18,6 +19,32 @@ export function MultiLabelDialog({ letter }: { letter: Letter }) {
   const [candidates, setCandidates] = useState<Letter[]>([]);
   const [stoppedAt, setStoppedAt] = useState<string | null>(null);
   const [checked, setChecked] = useState<Set<string>>(new Set());
+
+  const { data: pendingCount, refetch: refreshPending } = useQuery({
+    queryKey: ["pending-label-count", letter.id, letter.fh_seq],
+    refetchInterval: 15_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("letters")
+        .select("id, fh_seq")
+        .lte("fh_seq", letter.fh_seq)
+        .neq("record_type", "moved_to_gallery")
+        .order("fh_seq", { ascending: false })
+        .limit(MULTI_LABEL_MAX);
+      if (error) throw error;
+      const rows = data ?? [];
+      if (!rows.length) return 0;
+      const { data: prints, error: printError } = await supabase.from("label_prints")
+        .select("letter_id").in("letter_id", rows.map((row) => row.id));
+      if (printError) throw printError;
+      return unprintedRun(rows, new Set((prints ?? []).map((row) => row.letter_id))).length;
+    },
+  });
+
+  useEffect(() => {
+    const refresh = () => { void refreshPending(); };
+    window.addEventListener("archive-labels-printed", refresh);
+    return () => window.removeEventListener("archive-labels-printed", refresh);
+  }, [refreshPending]);
 
   async function load() {
     setReviewOpen(true);
@@ -65,6 +92,12 @@ export function MultiLabelDialog({ letter }: { letter: Letter }) {
         title="Keyboard shortcut: Command+Option+9 (Ctrl+Alt+9 on Windows)"
       >
         <Layers className="size-4" /> Print Multiple Labels
+        {pendingCount !== undefined && pendingCount > 0 && (
+          <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-bold tabular-nums text-destructive-foreground"
+            aria-label={`${pendingCount} records pending labels`}>
+            {pendingCount}
+          </span>
+        )}
       </Button>
       <Dialog open={reviewOpen} onOpenChange={setReviewOpen}>
         <DialogContent className="sm:max-w-lg">
@@ -114,7 +147,10 @@ export function MultiLabelDialog({ letter }: { letter: Letter }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <JacketEntryDialog letters={selected} open={printOpen} onOpenChange={setPrintOpen} />
+      <JacketEntryDialog letters={selected} open={printOpen} onOpenChange={(open) => {
+        setPrintOpen(open);
+        if (!open) void refreshPending();
+      }} />
     </>
   );
 }

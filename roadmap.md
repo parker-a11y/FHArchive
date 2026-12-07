@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add pending-label badge, distinguish helper text from filled values, and add Chi Phi House - Hanover destination quick pick; four tests and signed-in desktop/phone field and real-record review checks passed without printing or changing records.
+
 - [x] Search overload report is stale: current database has only the 34-argument function with authenticated execution; signed-in MCP-shaped and app-shaped searches succeed.
 - [x] Correct MCP chronological search ordering; two-page signed-in query verified, FH sorting checked, regression tests passed, 10-tool manifest extracted. External OAuth tool invocation remains untested this turn.
 - [x] Recover logged FH references in sent-email exports; real 203-row download verified including all 133 legacy emails with logged references and public links; 13 regression tests passed.

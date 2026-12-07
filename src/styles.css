@@ -225,6 +225,38 @@
   color: var(--color-muted-foreground);
 }
 
+/* Examples and guidance are never styled like entered archival values. */
+@utility form-helper {
+  font-size: 0.6875rem;
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+
+input::placeholder,
+textarea::placeholder,
+.rich-text-editor p.is-editor-empty:first-child::before {
+  font-size: 0.75rem;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+
+button[data-placeholder] {
+  font-size: 0.75rem;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+
+.space-y-1\.5:has(> input, > textarea, > select) > p.text-muted-foreground {
+  font-size: 0.75rem;
+  font-style: italic;
+  font-weight: 400;
+}
+
 /* From / To are read at a glance on every record, so they sit a step above
    ordinary metadata in both size and weight. */
 @utility record-party-label {

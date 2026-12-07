@@ -13,3 +13,10 @@ test("stops immediately when the first record is printed", () => {
 test("caps the run length", () => {
   assert.deepEqual(unprintedRun(recs, new Set(), 2).map((r) => r.fh_seq), [10, 9]);
 });
+
+test("pending badge counts only the unprinted run and drops to zero once printed", () => {
+  const printed = new Set(["r7"]);
+  assert.equal(unprintedRun(recs, printed).length, 3);
+  for (const id of ["r10", "r9", "r8"]) printed.add(id);
+  assert.equal(unprintedRun(recs, printed).length, 0);
+});

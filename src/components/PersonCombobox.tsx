@@ -108,7 +108,7 @@ export function PersonCombobox({
           aria-expanded={open}
           className={cn("h-9 w-full justify-between font-normal", className)}
         >
-          <span className={cn("truncate", !value && "text-muted-foreground")}>
+          <span className={cn("truncate", !value && "form-helper")}>
             {value || placeholder}
           </span>
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />

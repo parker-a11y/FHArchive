@@ -13,9 +13,10 @@ import { supabase } from "@/integrations/supabase/client";
 export async function markLabelsPrinted(ids: string[]) {
   if (!ids.length) return;
   const { data } = await supabase.auth.getUser();
-  await supabase.from("label_prints").upsert(
+  const { error } = await supabase.from("label_prints").upsert(
     ids.map((letter_id) => ({ letter_id, printed_at: new Date().toISOString(), printed_by: data.user?.id ?? null })),
   );
+  if (!error) window.dispatchEvent(new Event("archive-labels-printed"));
 }
 
 type LabelProps = {
