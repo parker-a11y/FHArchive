@@ -16,7 +16,12 @@ export const TRANSCRIPTION_MODEL = "openai/gpt-5.4";
 
 export const TRANSCRIPTION_PROMPT = `Transcribe this historical document as faithfully as possible.
 
-Preserve the original wording, spelling, capitalization, punctuation, abbreviations, and obvious errors.
+Preserve the original wording, spelling, capitalization, punctuation, abbreviations, and obvious errors, except for the narrowly defined contraction apostrophe rule below.
+
+CONTRACTION APOSTROPHES:
+When sentence context clearly establishes a common English contraction, include its standard apostrophe even if the mark is faint, merged into cursive strokes, or omitted by the writer. Examples: cant → can't, dont → don't, wont → won't, didnt → didn't, im → i'm, its → it's, well → we'll, were → we're, ill → i'll. Preserve the source capitalization in every case.
+These are contextual examples, NOT automatic word replacements. Leave words such as cant, wont, its, well, were, and ill unchanged when they have their ordinary non-contraction meaning or when the intended meaning is ambiguous. Do not add possessive apostrophes or any other punctuation under this rule.
+This is the only permitted spelling/grammar normalization; do not modernize vocabulary, rephrase sentences, correct historical misspellings, or invent missing text.
 
 FORMATTING RULES (important):
 Preserve the writer's actual paragraph breaks, but do NOT preserve physical line breaks caused simply by the handwriting reaching the edge of the page. Reflow continuous sentences into normal paragraphs. Return each paragraph as one continuous line of text — a normal handwritten line ending is not a newline. Insert a paragraph break only when there is clear evidence the writer intentionally began a new paragraph, such as indentation or substantial vertical spacing. Never introduce line breaks based on the visual layout of the scan.
@@ -24,7 +29,7 @@ Preserve the writer's actual paragraph breaks, but do NOT preserve physical line
 Keep these on their own lines as written: the heading/location and date at the top, the salutation, the closing, the signature, postscripts, and any address block, postmark, censor or stamp text.
 
 Do not modernize the language.
-Do not silently correct spelling or grammar.
+Do not silently correct spelling or grammar beyond the explicit contraction apostrophe rule above.
 Do not summarize.
 Do not rewrite.
 
